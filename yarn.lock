@@ -5893,7 +5893,7 @@ __metadata:
     eslint-config-next: ^16.2.10
     flowbite: ^1.8.1
     flowbite-react: ^0.5.0
-    isomorphic-git: ^1.38.6
+    isomorphic-git: ^1.38.7
     jose: ^4.15.9
     jotai: ^2.15.1
     js-yaml: ^4.3.2
@@ -6817,9 +6817,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"isomorphic-git@npm:^1.38.6":
-  version: 1.38.6
-  resolution: "isomorphic-git@npm:1.38.6"
+"isomorphic-git@npm:^1.38.7":
+  version: 1.38.7
+  resolution: "isomorphic-git@npm:1.38.7"
   dependencies:
     async-lock: ^1.4.1
     clean-git-ref: ^2.0.1
@@ -6834,7 +6834,7 @@ __metadata:
     simple-get: ^4.0.1
   bin:
     isogit: cli.cjs
-  checksum: 3cf3c0642671537a8a11274967fbfccd8564a4adf5e4a47b35ef2da350765ebea5713c729e8f14014498f27b338a56d48c13fda7982c9008a05c42fcfffac499
+  checksum: e479399c096d0ed82c8979d7c994a97ccaec715c6793ac8936cfffaa2cda5b8f8e12fc661b9d7cff3bfed99d4e5e381f208385ada32980aac1f920c8246d4e71
   languageName: node
   linkType: hard
 
@@ -10383,11 +10383,11 @@ __metadata:
   linkType: hard
 
 "string_decoder@npm:^1.3.0":
-  version: 1.3.0
-  resolution: "string_decoder@npm:1.3.0"
+  version: 1.4.0
+  resolution: "string_decoder@npm:1.4.0"
   dependencies:
     safe-buffer: ~5.2.0
-  checksum: 8417646695a66e73aefc4420eb3b84cc9ffd89572861fe004e6aeb13c7bc00e2f616247505d2dbbef24247c372f70268f594af7126f43548565c68c117bdeb56
+  checksum: 0c56ff2f8d133f010e6b519e92fa99f939ccb140c840ce8a2948d4277be09d22b1169acc2ceb32d106424ca2edb5cae4e7fe40fc817d7e3714ea21c359097802
   languageName: node
   linkType: hard
 
