@@ -36,25 +36,23 @@ const Paragraph: React.FC<ParagraphProps> = ({ content, section }) => {
   const [activeThreadId, setActiveThreadId] = useState<number | undefined>(undefined)
   const [tempThread, setTempThread] = useState<{
     thread: CommentThread
+    opener?: HTMLButtonElement
   } | null>(null)
   const [tempActive, setTempActive] = useState<boolean>(false)
   const [textForMatching, setTextForMatching] = useState<string>("")
   const email = useSession().data?.user?.email
+  const getRenderedText = () => contentRef.current?.innerText || ""
 
   useLayoutEffect(() => {
     setTextForMatching(getRenderedText())
   }, [content])
 
-  // This stupid function is just to make it clearer that we are reusing the same logic for both comment thread creation and matching
-  const getRenderedText = () => contentRef.current?.innerText || ""
+  const similarThreads = useMemo(
+    () => getSimilarThreads(textForMatching, commentThreads, section),
+    [commentThreads, section, textForMatching]
+  )
 
-  const { similarThreads, contentText } = useMemo(() => {
-    const contentText = getRenderedText()
-    const similarThreads = getSimilarThreads(contentText, commentThreads, section)
-    return { similarThreads, contentText }
-  }, [commentThreads, section, textForMatching])
-
-  const handleCreateThread = (text: string) => {
+  const handleCreateThread = (text: string, opener?: HTMLButtonElement) => {
     if (!activeEvent) return
 
     // Use innerText from ref to handle text selections spanning DOM nodes (e.g., <li> elements)
@@ -72,6 +70,7 @@ const Paragraph: React.FC<ParagraphProps> = ({ content, section }) => {
     )
     setTempThread({
       thread: newThread,
+      opener,
     })
     setTempActive(true)
   }
@@ -125,6 +124,7 @@ const Paragraph: React.FC<ParagraphProps> = ({ content, section }) => {
     postCommentThread(newThread).then((thread) => {
       const newThreads = commentThreads ? [...commentThreads, thread] : [thread]
       mutate(newThreads)
+      tempThread?.opener?.focus()
       setTempThread(null)
       setActiveThreadId(undefined) // close the active thread popup
     })
@@ -143,6 +143,17 @@ const Paragraph: React.FC<ParagraphProps> = ({ content, section }) => {
       <div ref={contentRef} className="m-0 pb-0">
         {content}
       </div>
+      {activeEvent && textForMatching.trim() && (
+        <button
+          type="button"
+          aria-label="Comment on this text"
+          aria-haspopup="dialog"
+          data-cy="comment-on-paragraph"
+          // Keep the button label out of the text used for anchors in nested list items.
+          className="sr-only before:content-[attr(aria-label)] focus:not-sr-only focus:underline"
+          onClick={(event) => handleCreateThread(getRenderedText(), event.currentTarget)}
+        />
+      )}
       {activeEvent && (
         <div className={`absolute top-0 right-0 md:-right-6 xl:-right-[420px]`}>
           <div className={`w-[420px]`}>
@@ -163,6 +174,7 @@ const Paragraph: React.FC<ParagraphProps> = ({ content, section }) => {
                 active={tempActive}
                 setActive={setTempActive}
                 finaliseThread={finaliseThread}
+                opener={tempThread.opener}
                 onDelete={() => handleDeleteThread(tempThread.thread)}
               />
             )}

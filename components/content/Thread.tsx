@@ -1,5 +1,5 @@
 import { Button } from "flowbite-react"
-import { ReactNode, Ref, useRef } from "react"
+import { ReactNode, Ref, useCallback, useRef } from "react"
 import { CommentThread, Comment } from "pages/api/commentThread"
 import type { UserOnEvent } from "pages/api/event/[eventId]"
 import { BiCommentCheck, BiCommentDetail } from "react-icons/bi"
@@ -42,6 +42,7 @@ interface ThreadProps {
   thread: number | CommentThread
   active: boolean
   setActive: (active: boolean) => void
+  opener?: HTMLButtonElement
   onDelete: () => void
   finaliseThread: (thread: CommentThread, comment: Comment) => void
 }
@@ -72,7 +73,7 @@ function useResolveThread(thread: number | CommentThread) {
   return { commentThread, threadId, commentThreadIsLoading, isLoading, isPlaceholder, mutate }
 }
 
-const Thread = ({ thread, active, setActive, onDelete, finaliseThread }: ThreadProps) => {
+const Thread = ({ thread, active, setActive, opener, onDelete, finaliseThread }: ThreadProps) => {
   const { commentThread, threadId, commentThreadIsLoading, isPlaceholder, mutate } = useResolveThread(thread)
   const { user: createdByUser, isLoading: userIsLoading } = useUser(commentThread?.createdByEmail)
   const { userProfile, isLoading: profileLoading } = useProfile()
@@ -82,6 +83,18 @@ const Thread = ({ thread, active, setActive, onDelete, finaliseThread }: ThreadP
 
   const popupRef = useRef<HTMLDialogElement | null>(null) // Reference for the popup element (the comment thread)
   const buttonRef = useRef<HTMLButtonElement | null>(null) // Reference for the button that opens the thread
+  const focusAfterClose = useRef<HTMLButtonElement | null>(null)
+  const setPopupRef = useCallback(
+    (dialog: HTMLDialogElement | null) => {
+      popupRef.current = dialog
+      if (dialog && active && opener) {
+        const button = buttonRef.current
+        focusAfterClose.current = dialog.ownerDocument.activeElement === button ? button : opener
+        dialog.focus()
+      }
+    },
+    [active, opener]
+  )
 
   const handleOpen = () => {
     setActive(true)
@@ -93,7 +106,8 @@ const Thread = ({ thread, active, setActive, onDelete, finaliseThread }: ThreadP
 
   const handleClose = () => {
     setActive(false)
-    buttonRef.current?.focus()
+    const returnFocus = focusAfterClose.current ?? buttonRef.current
+    returnFocus?.focus()
   }
 
   if (!activeEvent) return null
@@ -142,7 +156,7 @@ const Thread = ({ thread, active, setActive, onDelete, finaliseThread }: ThreadP
         isPlaceholder={isPlaceholder}
         mutate={mutate}
         onDelete={onDelete}
-        ref={popupRef}
+        ref={setPopupRef}
       />
     </div>
   )
