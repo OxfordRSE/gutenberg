@@ -1,5 +1,5 @@
-import React, { useState } from "react"
-import { Button } from "flowbite-react"
+import React, { useRef, useState } from "react"
+import { Button, Modal } from "flowbite-react"
 import { Control, UseFormRegister, useFieldArray } from "react-hook-form"
 import EventItemAdder from "components/forms/EventItemAdder"
 import type { Option } from "components/forms/SelectSectionField"
@@ -95,6 +95,8 @@ type Props = {
 }
 
 const EventGroupEditor: React.FC<Props> = ({ control, register, groupIndex, sectionsOptions, onRemoveGroup }) => {
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
+  const cancelDeleteButton = useRef<HTMLButtonElement>(null)
   const [selectedOptions, setSelectedOptions] = useState<Option[]>([])
   const [inputValue, setInputValue] = useState("")
   const {
@@ -189,10 +191,35 @@ const EventGroupEditor: React.FC<Props> = ({ control, register, groupIndex, sect
         </SortableContext>
       </DndContext>
       <div>
-        <Button type="button" color="failure" onClick={onRemoveGroup}>
+        <Button type="button" color="failure" onClick={() => setShowDeleteConfirmation(true)}>
           Delete Group
         </Button>
       </div>
+      <Modal
+        show={showDeleteConfirmation}
+        onClose={() => setShowDeleteConfirmation(false)}
+        initialFocus={cancelDeleteButton}
+        dismissible
+        size="sm"
+      >
+        <Modal.Header>Delete Event Group?</Modal.Header>
+        <Modal.Body>Save Changes will apply this deletion to the event.</Modal.Body>
+        <Modal.Footer>
+          <Button ref={cancelDeleteButton} type="button" color="gray" onClick={() => setShowDeleteConfirmation(false)}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            color="failure"
+            onClick={() => {
+              setShowDeleteConfirmation(false)
+              onRemoveGroup()
+            }}
+          >
+            Delete Group
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Stack>
   )
 }

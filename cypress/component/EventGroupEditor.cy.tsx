@@ -58,7 +58,7 @@ const defaultValues: EventForm = {
   UserOnEvent: [],
 }
 
-const Harness = () => {
+const Harness = ({ onRemoveGroup = () => undefined }: { onRemoveGroup?: () => void }) => {
   const { control, register } = useForm<EventForm>({ defaultValues })
   const items =
     useWatch({
@@ -73,7 +73,7 @@ const Harness = () => {
         register={register}
         groupIndex={0}
         sectionsOptions={sectionsOptions}
-        onRemoveGroup={() => undefined}
+        onRemoveGroup={onRemoveGroup}
       />
       <div data-cy="event-group-order-state">
         {items
@@ -85,6 +85,24 @@ const Harness = () => {
 }
 
 describe("<EventGroupEditor />", () => {
+  it("asks for confirmation before removing a group", () => {
+    const onRemoveGroup = cy.stub().as("removeGroup")
+    cy.mount(<Harness onRemoveGroup={onRemoveGroup} />)
+
+    cy.contains("button", /^Delete Group$/).click()
+    cy.get('[role="dialog"]').should("be.visible").and("contain.text", "Save Changes")
+    cy.focused().should("have.text", "Cancel")
+    cy.get("@removeGroup").should("not.have.been.called")
+    cy.contains('[role="dialog"] button', "Cancel").click()
+    cy.get('[role="dialog"]').should("not.exist")
+    cy.get("@removeGroup").should("not.have.been.called")
+
+    cy.contains("button", /^Delete Group$/).click()
+    cy.contains('[role="dialog"] button', /^Delete Group$/).click()
+    cy.get('[role="dialog"]').should("not.exist")
+    cy.get("@removeGroup").should("have.been.calledOnce")
+  })
+
   it("adds and removes material sections", () => {
     cy.mount(<Harness />)
 
