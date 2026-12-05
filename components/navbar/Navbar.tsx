@@ -146,18 +146,20 @@ const Navbar: React.FC<Props> = ({
         <nav className="w-full inline-flex" aria-label="Breadcrumb">
           <ol className="z-10 list-none inline-flex items-center space-x-1 md:space-x-3">
             {isLoggedIn && (
-              <>
-                <HiCalendar
-                  role="button"
-                  tabIndex={0}
+              <li className="inline-flex h-full items-center border-r border-gray-500 pr-2">
+                <button
+                  type="button"
                   aria-label="Toggle Sidebar"
+                  aria-haspopup="dialog"
+                  aria-expanded={sidebarOpen}
+                  aria-controls="sidebar"
                   data-cy="toggle-sidebar"
                   onClick={handleToggle}
-                  onKeyDown={(e) => e.key === "Enter" && handleToggle()}
-                  className="cursor-pointer text-gray-500 hover:text-gray-400 w-10 h-10"
-                />
-                <div className="h-full border-r border-gray-500"></div>
-              </>
+                  className="cursor-pointer text-gray-500 hover:text-gray-400"
+                >
+                  <HiCalendar aria-hidden="true" className="w-10 h-10" />
+                </button>
+              </li>
             )}
             <li className="inline-flex items-center">
               <HomeBreadcrumb pageInfo={pageInfo} />
