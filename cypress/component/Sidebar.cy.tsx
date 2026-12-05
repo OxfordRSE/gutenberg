@@ -1,4 +1,6 @@
-import React from "react"
+import React, { useState } from "react"
+import type {} from "@testing-library/cypress"
+import Navbar from "components/navbar/Navbar"
 import Sidebar from "components/sidebar/Sidebar"
 import { ContextProvider } from "lib/context/ContextProvider"
 import type { Material } from "lib/material"
@@ -103,12 +105,69 @@ const mountSidebar = () => {
   )
 }
 
+const SidebarPage = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  return (
+    <>
+      <Navbar
+        material={material}
+        activeEvent={undefined}
+        sidebarOpen={sidebarOpen}
+        setSidebarOpen={setSidebarOpen}
+        showAttribution={false}
+        setShowAttribution={() => {}}
+      />
+      <Sidebar
+        material={material}
+        activeEvent={undefined}
+        sidebarOpen={sidebarOpen}
+        handleClose={() => setSidebarOpen(false)}
+        pageInfo={pageInfo}
+      />
+      <button type="button">Page action</button>
+    </>
+  )
+}
+
 describe("<Sidebar />", () => {
   beforeEach(() => {
     cy.window().then((win) => {
       win.localStorage.clear()
       win.sessionStorage.clear()
     })
+  })
+
+  it("opens and dismisses the learning sidebar from the keyboard", () => {
+    cy.intercept("GET", "**/api/eventFull", { events: [] })
+    cy.intercept("GET", "**/api/course", { courses: [] })
+    cy.mount(<SidebarPage />)
+
+    const toggle = '[data-cy="toggle-sidebar"]'
+    cy.get(toggle).focus().realPress("Enter")
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("be.visible")
+    cy.get(toggle).parent().should("match", "li")
+    cy.get(toggle).should("have.attr", "aria-haspopup", "dialog").and("have.attr", "aria-expanded", "true")
+    cy.get(toggle).should("have.attr", "aria-controls", "sidebar")
+    cy.focused().should("have.attr", "data-cy", "close-sidebar")
+
+    cy.realPress("Escape")
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("not.exist")
+    cy.focused().should("have.attr", "data-cy", "toggle-sidebar")
+
+    cy.realPress("Space")
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("be.visible")
+    cy.findByRole("button", { name: "Change course" }).should("be.visible")
+    cy.realPress("Tab")
+    cy.focused().should("have.attr", "data-cy", "toggle-learning-context")
+    cy.realPress("Tab")
+    cy.realPress("Tab")
+    cy.findByRole("button", { name: "Page action" }).should("have.focus")
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("not.exist")
+
+    cy.get(toggle).click()
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("be.visible")
+    cy.get(toggle).click()
+    cy.findByRole("dialog", { name: "Learning sidebar" }).should("not.exist")
   })
 
   it("renders the event sidebar when the learning context is an event", () => {
