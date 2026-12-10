@@ -11404,9 +11404,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:^7.5.11":
-  version: 7.5.11
-  resolution: "ws@npm:7.5.11"
+"ws@npm:^7.5.14":
+  version: 7.5.15
+  resolution: "ws@npm:7.5.15"
   peerDependencies:
     bufferutil: ^4.0.1
     utf-8-validate: ^5.0.2
@@ -11415,7 +11415,7 @@ __metadata:
       optional: true
     utf-8-validate:
       optional: true
-  checksum: 3f32457a6019e6875cc0c2a037d4b4789da22a55b7be278e78845ec7614d28eaab9b36994cfdf9a18a48fe02f11c496168354b96b6ce202f65fe414cdf96f08c
+  checksum: 01150beb2c3f63e56d2d8d9220ea603fc3ab4c5cf1bce0dd7e0f9875bd2ae2b1477c7065421a1f359d771fbd7b28c9972916759eedf2ed857066fe012b58c8b8
   languageName: node
   linkType: hard
 
