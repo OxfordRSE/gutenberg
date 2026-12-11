@@ -5,6 +5,12 @@ body {
   @apply cursor-default antialiased bg-white dark:bg-slate-900 text-black dark:text-white;
 }
 
+/* Let wide equations scroll inside solution panels and on narrow screens. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 /* Custom Scrollbar Styles */
 ::-webkit-scrollbar {
   @apply w-2 h-2;
