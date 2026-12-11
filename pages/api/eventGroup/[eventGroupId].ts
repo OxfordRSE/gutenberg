@@ -46,7 +46,7 @@ const eventHandler = async (req: NextApiRequest, res: NextApiResponse<Data>) => 
 
     const eventGroup = await prisma.eventGroup.findUnique({
       where: { id: parseInt(eventGroupId) },
-      include: { EventItem: true },
+      include: { EventItem: { orderBy: { order: "asc" } } },
     })
 
     if (!eventGroup) {
@@ -89,7 +89,7 @@ const eventHandler = async (req: NextApiRequest, res: NextApiResponse<Data>) => 
           create: eventItemData.map((eventItem) => ({ ...eventItem, id: undefined, groupId: undefined })),
         },
       },
-      include: { EventItem: true },
+      include: { EventItem: { orderBy: { order: "asc" } } },
     })
 
     if (!updatedEventGroup) {
