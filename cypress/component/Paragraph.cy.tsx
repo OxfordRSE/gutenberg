@@ -298,6 +298,76 @@ describe("Paragraph", () => {
     })
 
     describe("Accessibility", () => {
+      it("lets a learner start and save a paragraph comment with the keyboard", () => {
+        const paragraph = "Paragraph text to comment on"
+        cy.intercept("POST", "/api/commentThread", { commentThread: { ...threads[0], textRef: paragraph } }).as(
+          "createThread"
+        )
+        cy.mount(
+          <div className="mt-4 pt-4">
+            <button>Previous control</button>
+            <Paragraph section="test" content={paragraph} />
+          </div>
+        )
+
+        cy.get('[data-cy="comment-on-paragraph"]').should("exist")
+        cy.contains("button", "Previous control").focus()
+        cy.realPress("Tab")
+        cy.focused().should("have.attr", "aria-label", "Comment on this text").and("be.visible")
+        cy.realPress("Enter")
+        cy.focused().should("have.attr", "data-cy", "Thread:-1:Main")
+        cy.realPress("Escape")
+        cy.focused().should("have.attr", "data-cy", "comment-on-paragraph")
+        cy.realPress("Tab")
+        cy.focused().should("have.attr", "aria-label", "Read comments")
+        cy.realPress("Enter")
+        cy.focused().should("have.attr", "data-cy", "Thread:-1:Main")
+        cy.realPress("Escape")
+        cy.focused().should("have.attr", "aria-label", "Read comments")
+        cy.realPress(["Shift", "Tab"])
+        cy.focused().should("have.attr", "data-cy", "comment-on-paragraph")
+        cy.realPress("Enter")
+
+        cy.realPress("Tab")
+        cy.focused().should("have.attr", "aria-label", "Close comments")
+        cy.realPress("Tab")
+        cy.focused().should("have.prop", "tagName", "TEXTAREA").type("Keyboard comment")
+        cy.realPress("Tab")
+        cy.focused().should("have.attr", "aria-label", "Save")
+        cy.realPress("Enter")
+        cy.wait("@createThread").its("request.body.commentThread").should("deep.include", {
+          textRef: paragraph,
+          textRefStart: 0,
+          textRefEnd: paragraph.length,
+          initialCommentText: "Keyboard comment",
+        })
+        cy.focused().should("have.attr", "data-cy", "comment-on-paragraph")
+      })
+
+      it("keeps nested comment controls out of the anchor text", () => {
+        cy.mount(
+          <Paragraph
+            section="test"
+            content={
+              <>
+                List item
+                <Paragraph section="test" content="Nested paragraph" />
+              </>
+            }
+          />
+        )
+
+        cy.get('[data-cy="comment-on-paragraph"]').should("have.length", 2)
+        cy.get('[data-cy="paragraph"]')
+          .first()
+          .children()
+          .first()
+          .should(($content) => {
+            expect($content[0].innerText).to.include("Nested paragraph")
+            expect($content[0].innerText).not.to.include("Comment on this text")
+          })
+      })
+
       it("opens thread via keyboard and focuses the dialog", () => {
         const mountParagraph = () => {
           cy.mount(
