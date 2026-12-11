@@ -109,10 +109,17 @@ const Overlay: NextPage<Props> = ({
     <div className="z-10 pointer-events-none fixed top-0 container mx-auto">
       <div className="pointer-events-none h-screen w-full flex-col content-between">
         {isLoggedIn && showTopButtons && (
-          <HiCalendar
-            className="pointer-events-auto absolute top-0 left-0 cursor-pointer opacity-50 text-gray-600 hover:text-gray-500 w-12 h-12"
+          <button
+            type="button"
+            aria-label="Toggle Sidebar"
+            aria-haspopup="dialog"
+            aria-expanded={sidebarOpen}
+            aria-controls="sidebar"
             onClick={handleToggle}
-          />
+            className="pointer-events-auto absolute top-0 left-0 cursor-pointer opacity-50 text-gray-600 hover:text-gray-500"
+          >
+            <HiCalendar aria-hidden="true" className="w-12 h-12" />
+          </button>
         )}
         {hasAttribution && showTopButtons && (
           <HiAtSymbol
