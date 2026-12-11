@@ -66,6 +66,7 @@ describe("event detail edit flow", () => {
       cy.visit("/event/" + eventId + "#edit")
 
       cy.get('[data-cy="textfield-name"]').should("be.visible")
+      cy.get("#content").should("be.visible").and("have.attr", "rows", "8")
       cy.get("#name")
         .clear()
         .type("Edited Event " + suffix)

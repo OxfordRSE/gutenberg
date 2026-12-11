@@ -9,10 +9,11 @@ type Props<T extends FieldValues> = {
   label?: string
   name: FieldPath<T>
   control: Control<T>
+  rows?: number
   rules?: Object
 }
 
-function Textarea<T extends FieldValues>({ label, name, control, rules }: Props<T>): React.ReactElement {
+function Textarea<T extends FieldValues>({ label, name, control, rows, rules }: Props<T>): React.ReactElement {
   const [textareaValue, setTextareaValue] = useAtom(textAreaValue)
 
   return (
@@ -38,6 +39,7 @@ function Textarea<T extends FieldValues>({ label, name, control, rules }: Props<
               <FlowbiteTextarea
                 name={name}
                 id={name}
+                rows={rows}
                 value={value === undefined || value === null ? "" : value}
                 onChange={onChange}
                 onBlur={onBlur}

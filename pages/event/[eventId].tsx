@@ -178,7 +178,7 @@ const Event: NextPage<EventProps> = ({ material, event, pageInfo }) => {
         <Textarea label="Enrolment Key" name="enrolKey" control={control} />
         <Textarea label="Instructor Key" name="instructorKey" control={control} />
         <Textarea label="Summary" name="summary" control={control} />
-        <Textarea label="Content" name="content" control={control} />
+        <Textarea label="Content" name="content" control={control} rows={8} />
         <DateTimeField label="Start" name="start" control={control} />
         <DateTimeField label="End" name="end" control={control} />
         <Checkbox label="Hidden" name="hidden" control={control} />
