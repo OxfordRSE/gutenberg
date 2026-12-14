@@ -75,8 +75,8 @@ const h = (sectionStr: string, tag: string) => {
   return h
 }
 
-function solution({ node, children, ...props }: ReactMarkdownProps) {
-  return <Solution content={children} />
+function solution({ children, title }: ReactMarkdownProps) {
+  return <Solution content={children} title={title} />
 }
 
 type CalloutProps = ReactMarkdownProps & {

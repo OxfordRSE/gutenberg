@@ -41,21 +41,19 @@ The answer is 42.
 :::
 ```
 
-Renders as an initially-collapsed block the learner clicks to reveal. Solutions can nest inside a challenge:
+Renders as an initially collapsed block the learner can open. Use the optional `title` attribute to name the button. Gutenberg displays `Solution` when the title is omitted or blank. Solutions can nest inside a challenge.
 
 ```pandoc
 ::::challenge{id=big_question title="Hitchhikers question"}
 
 What is the answer to life, the universe, and everything?
 
-:::solution
+:::solution{title="Reveal the answer"}
 The answer is 42.
 :::
 
 ::::
 ```
-
-> **Note:** Unlike `challenge`, `solution` does not currently support a custom `title` attribute — it always renders as "Solution" ([tracked upstream](https://github.com/OxfordRSE/gutenberg/issues/226)).
 
 ## Callout
 
