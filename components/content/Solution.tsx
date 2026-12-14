@@ -3,9 +3,10 @@ import { v4 as uuidv4 } from "uuid"
 
 interface SolutionProps {
   content: React.ReactNode
+  title?: string
 }
 
-const Solution: FC<SolutionProps> = ({ content }) => {
+const Solution: FC<SolutionProps> = ({ content, title }) => {
   const [active, setActive] = useState(false)
   const [height, setHeight] = useState("0px")
   const [rotate, setRotate] = useState("transform duration-700 ease")
@@ -27,7 +28,6 @@ const Solution: FC<SolutionProps> = ({ content }) => {
     }, 700)
   }
 
-  const title = "Solution"
   const headingId = `${id}-heading`
   const panelId = `${id}-panel`
 
@@ -40,7 +40,7 @@ const Solution: FC<SolutionProps> = ({ content }) => {
         className="rounded bg-slate-200 dark:bg-slate-700 font-bold appearance-none cursor-pointer flex items-center justify-between"
         onClick={toggleAccordion}
       >
-        <p className="px-4 my-2">{title}</p>
+        <p className="px-4 my-2">{title?.trim() || "Solution"}</p>
         <svg
           data-accordion-icon
           className={`w-6 h-6 ${rotate} shrink-0`}
