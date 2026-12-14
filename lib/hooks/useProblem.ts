@@ -1,23 +1,31 @@
-import useSWR, { Fetcher } from "swr"
-import { ResponseData } from "pages/api/problems/[sectionTag]/[problemTag]"
-import { Problem } from "lib/types"
+import useSWR, { Fetcher, useSWRConfig } from "swr"
+import type { SectionProblemsResponse } from "pages/api/problems/[sectionTag]"
+import type { Problem } from "lib/types"
 import { basePath } from "lib/basePath"
 import { useSession } from "next-auth/react"
 
-// hook that gets a problem
-const problemFetcher: Fetcher<ResponseData, string> = (url) => fetch(url).then((r) => r.json())
+const sectionProblemsFetcher: Fetcher<SectionProblemsResponse, [string, string]> = ([url]) =>
+  fetch(url).then((r) => r.json())
+
 const useProblem = (
   sectionId: string,
   problemTag: string
 ): { problem: Problem | undefined; error: string; isLoading: boolean; mutate: (problem: Problem) => void } => {
-  const { status } = useSession()
-  const { data, isLoading, error, mutate } = useSWR(
-    status === "authenticated" ? `${basePath}/api/problems/${sectionId}/${problemTag}` : false,
-    problemFetcher
-  )
-  const errorString = error ? error : data && "error" in data ? data.error : undefined
-  const problem = data && "problem" in data ? data.problem : undefined
-  const mutateProblem = (problem: Problem) => mutate({ problem })
+  const { data: session } = useSession()
+  const userEmail = session?.user?.email
+  const key: [string, string] | null = userEmail
+    ? [`${basePath}/api/problems/${encodeURIComponent(sectionId)}`, userEmail]
+    : null
+  const { data, isLoading, error } = useSWR(key, sectionProblemsFetcher)
+  const { mutate } = useSWRConfig()
+  const errorString = error ?? data?.error
+  const problem = data?.problems?.find((saved) => saved.tag === problemTag)
+  const mutateProblem = (updated: Problem) => {
+    if (!key) return
+    return mutate<SectionProblemsResponse>(key, (current) => ({
+      problems: [...(current?.problems ?? []).filter((saved) => saved.tag !== updated.tag), updated],
+    }))
+  }
   return { problem, error: errorString, isLoading, mutate: mutateProblem }
 }
 
