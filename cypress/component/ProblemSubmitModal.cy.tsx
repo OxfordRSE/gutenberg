@@ -21,6 +21,79 @@ const mountChallenge = () =>
 
 const headerSel = () => cy.get(`#${tag} > div`).first()
 
+describe("Challenges in the same section", () => {
+  it("shares a request and renders each challenge's saved state", () => {
+    const otherTag = "cross_product"
+    cy.intercept("GET", `**/api/problems/${section}`, {
+      problems: [
+        { tag, section, complete: true, difficulty: 5, notes: "", solution: "" },
+        { tag: otherTag, section, complete: false, difficulty: 6, notes: "", solution: "" },
+      ],
+    }).as("sectionProblems")
+    cy.intercept("GET", `**/api/problems/${section}/*`, {}).as("singleProblem")
+
+    cy.mount(
+      <>
+        <Challenge title="Dot product" content={null} id={tag} section={section} />
+        <Challenge title="Cross product" content={null} id={otherTag} section={section} />
+      </>
+    )
+
+    cy.wait("@sectionProblems")
+    headerSel().should("have.class", "bg-green-600")
+    cy.get(`#${otherTag} > div`).first().should("not.have.class", "bg-green-600")
+    cy.get(`#${otherTag} [data-cy="challenge-edit-open"]`).should("exist")
+    cy.get("@sectionProblems.all").should("have.length", 1)
+    cy.get("@singleProblem.all").should("have.length", 0)
+  })
+
+  it("keeps a late save associated with the original section", () => {
+    const otherSection = "other_section"
+    const problem = { tag, section, complete: true, difficulty: 5, notes: "", solution: "" }
+    let finishSave: (() => void) | undefined
+    cy.intercept("GET", `**/api/problems/${section}`, { problems: [problem] }).as("firstSection")
+    cy.intercept("GET", `**/api/problems/${otherSection}`, {
+      problems: [{ ...problem, section: otherSection }],
+    }).as("secondSection")
+    cy.intercept("PUT", `**/api/problems/${section}/${tag}`, (request) => {
+      return new Promise<void>((resolve) => {
+        finishSave = () => {
+          request.reply({ problem: { ...problem, complete: false } })
+          resolve()
+        }
+      })
+    }).as("save")
+
+    const SwitchableChallenge = () => {
+      const [currentSection, setCurrentSection] = React.useState(section)
+      return (
+        <>
+          <button onClick={() => setCurrentSection(otherSection)}>Switch section</button>
+          <Challenge title="Dot product" content={null} id={tag} section={currentSection} />
+        </>
+      )
+    }
+
+    cy.mount(<SwitchableChallenge />)
+    cy.wait("@firstSection")
+    headerSel().should("have.class", "bg-green-600")
+    cy.get('[data-cy="challenge-complete-toggle"]').click()
+    cy.wrap(null).should(() => expect(finishSave).to.be.a("function"))
+    cy.contains("button", "Switch section").click()
+    cy.wait("@secondSection")
+    cy.then(() => finishSave?.())
+    cy.wait("@save")
+    cy.window().then(
+      (win) =>
+        new Cypress.Promise<void>((resolve) => {
+          win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()))
+        })
+    )
+    headerSel().should("have.class", "bg-green-600")
+    cy.get("@secondSection.all").should("have.length", 1)
+  })
+})
+
 describe("<Challenge /> ProblemSubmitModal", () => {
   const problemInitial = {
     id: 9,
@@ -62,14 +135,8 @@ describe("<Challenge /> ProblemSubmitModal", () => {
     let serverProblem = { ...problemInitial }
     let putCount = 0
 
-    // GET /api/problems/:section/:tag -> always return current serverProblem
-    cy.intercept("GET", "**/api/problems/**", (req) => {
-      const { section: s, tag: t } = pathParams(req.url)
-      if (s === section && t === tag) {
-        req.reply({ statusCode: 200, body: { problem: serverProblem } })
-      } else {
-        req.reply({ statusCode: 200, body: {} })
-      }
+    cy.intercept("GET", `**/api/problems/${section}`, (req) => {
+      req.reply({ statusCode: 200, body: { problems: [serverProblem] } })
     }).as("getProblem")
 
     // PUT /api/problems/:section/:tag -> update serverProblem then return it
@@ -284,13 +351,9 @@ describe("<Challenge /> with no saved problem", () => {
 
     cy.login({ name: "Student", email: userEmail })
 
-    cy.intercept("GET", "**/api/problems/**", (req) => {
-      const { section: s, tag: t } = pathParams(req.url)
-      if (s === section && t === tag) {
-        req.reply({ statusCode: 200, body: {} })
-      } else {
-        req.reply({ statusCode: 200, body: {} })
-      }
+    let savedProblems: Record<string, unknown>[] = []
+    cy.intercept("GET", `**/api/problems/${section}`, (req) => {
+      req.reply({ statusCode: 200, body: { problems: savedProblems } })
     }).as("getProblem")
 
     cy.intercept("PUT", "**/api/problems/**", (req) => {
@@ -298,22 +361,19 @@ describe("<Challenge /> with no saved problem", () => {
       expect(s).to.eq(section)
       expect(t).to.eq(tag)
 
-      req.reply({
-        statusCode: 200,
-        body: {
-          problem: {
-            id: 10,
-            tag,
-            section,
-            createdAt: "2024-04-26T13:13:41.602Z",
-            userEmail,
-            complete: req.body.problem.complete,
-            solution: req.body.problem.solution ?? "",
-            difficulty: req.body.problem.difficulty ?? 5,
-            notes: req.body.problem.notes ?? "",
-          },
-        },
-      })
+      const problem = {
+        id: 10,
+        tag,
+        section,
+        createdAt: "2024-04-26T13:13:41.602Z",
+        userEmail,
+        complete: req.body.problem.complete,
+        solution: req.body.problem.solution ?? "",
+        difficulty: req.body.problem.difficulty ?? 5,
+        notes: req.body.problem.notes ?? "",
+      }
+      savedProblems = [problem]
+      req.reply({ statusCode: 200, body: { problem } })
     }).as("putProblem")
 
     mountChallenge()

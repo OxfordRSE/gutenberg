@@ -48,7 +48,9 @@ const Challenge: React.FC<ChallengeProps> = ({ content, title, id, section }) =>
     const data = await putProblem(section, id, payload)
     if (data.problem) {
       mutate(data.problem)
-      mutateGlobal((key: string) => key.startsWith(`${basePath}/api/event/`) && key.endsWith(`/problems`))
+      mutateGlobal(
+        (key) => typeof key === "string" && key.startsWith(`${basePath}/api/event/`) && key.endsWith("/problems")
+      )
     }
     return data
   }
