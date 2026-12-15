@@ -39,6 +39,7 @@ function DateTimeField<T extends FieldValues>({
                 format="YYYY-MM-DD HH:mm"
                 name={name}
                 ampm={false}
+                timeSteps={{ minutes: 15 }}
                 className="font-normal bg-grey-100 dark:bg-gray-600 dark:text-gray-200"
                 value={dayjs(value)}
                 slotProps={{ openPickerIcon: { className: "bg-grey-100 dark:bg-gray-600 dark:text-gray-200" } }}
