@@ -86,6 +86,22 @@ Available variants: `danger`, `warning`, `tip`, `discussion`, `note`, `keypoints
 | `note`       | extra information worth bearing in mind                                         |
 | `keypoints`  | a summary of the most essential takeaways                                       |
 
+## Tabbed content
+
+Use a `tabbed` block to give readers a choice between alternatives such as installation instructions for different operating systems. Put each alternative in its own `tab` block and give it a `title`. The first tab is visible when the page opens. A `title` on the outer block gives the tab list a name for assistive technology.
+
+```pandoc
+::::tabbed{title="Installation"}
+:::tab{title="Linux"}
+Install the package with `apt`.
+:::
+
+:::tab{title="macOS"}
+Install the package with `brew`.
+:::
+::::
+```
+
 ## Internal links
 
 Ordinary markdown links work as usual, but since the deployed base URL varies, links between sections are rewritten automatically rather than needing a full URL:
