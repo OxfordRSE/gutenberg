@@ -13,6 +13,7 @@ import "katex/dist/katex.min.css" // `rehype-katex` does not import the CSS for 
 import Challenge from "./Challenge"
 import Solution from "./Solution"
 import Callout from "./Callout"
+import TabbedCallout, { CalloutTab } from "./TabbedCallout"
 import { MaterialCourse, MaterialSection, MaterialTheme } from "lib/material"
 import Paragraph from "./Paragraph"
 import Heading from "./Heading"
@@ -205,6 +206,8 @@ const Content: React.FC<Props> = ({ markdown, theme, course, section }) => {
           solution,
           callout,
           challenge: challenge(sectionStr),
+          tabbed: TabbedCallout,
+          tab: CalloutTab,
           code,
           p: p(sectionStr),
           li: list(sectionStr),
