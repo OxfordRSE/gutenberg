@@ -205,7 +205,7 @@ const Event: NextPage<EventProps> = ({ material, event, pageInfo }) => {
             body="Events organise material through groups. Create a group first, then add sections to that group."
           />
         )}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           {eventGroups.map((group, groupIndex) => (
             <EventGroupEditor
               key={group.fieldId}
@@ -214,6 +214,7 @@ const Event: NextPage<EventProps> = ({ material, event, pageInfo }) => {
               groupIndex={groupIndex}
               sectionsOptions={sectionsOptions}
               onRemoveGroup={() => removeGroup(groupIndex)}
+              initiallyOpen={group.id === 0}
             />
           ))}
           <Button type="button" onClick={handleAddGroup}>
