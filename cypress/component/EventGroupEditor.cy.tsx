@@ -58,7 +58,7 @@ const defaultValues: EventForm = {
   UserOnEvent: [],
 }
 
-const Harness = () => {
+const Harness = ({ initiallyOpen = true }: { initiallyOpen?: boolean }) => {
   const { control, register } = useForm<EventForm>({ defaultValues })
   const items =
     useWatch({
@@ -68,12 +68,14 @@ const Harness = () => {
 
   return (
     <div>
+      <button type="button">Before groups</button>
       <EventGroupEditor
         control={control}
         register={register}
         groupIndex={0}
         sectionsOptions={sectionsOptions}
         onRemoveGroup={() => undefined}
+        initiallyOpen={initiallyOpen}
       />
       <div data-cy="event-group-order-state">
         {items
@@ -85,6 +87,31 @@ const Harness = () => {
 }
 
 describe("<EventGroupEditor />", () => {
+  it("collapses existing groups while preserving edits", () => {
+    cy.mount(<Harness initiallyOpen={false} />)
+
+    cy.get("#EventGroup\\.0\\.name").should("not.be.visible")
+    cy.contains("button", "Before groups").focus().realPress("Tab")
+    cy.contains("summary", "Group One").should("be.focused")
+    cy.realPress("Enter")
+    cy.get("#EventGroup\\.0\\.name").should("be.visible").clear().type("Revised Group")
+    cy.contains("button", "Before groups").focus().realPress("Tab")
+    cy.contains("summary", "Revised Group").should("be.focused")
+    cy.realPress("Space")
+    cy.get("#EventGroup\\.0\\.name").should("not.be.visible")
+
+    cy.contains("summary", "Revised Group").click()
+    cy.get("#EventGroup\\.0\\.name").should("have.value", "Revised Group")
+  })
+
+  it("shows the fields immediately when a new group editor opens", () => {
+    cy.mount(<Harness initiallyOpen />)
+
+    cy.get("#EventGroup\\.0\\.name").should("be.visible")
+    cy.contains("summary", "Group One").click()
+    cy.get("#EventGroup\\.0\\.name").should("not.be.visible")
+  })
+
   it("adds and removes material sections", () => {
     cy.mount(<Harness />)
 

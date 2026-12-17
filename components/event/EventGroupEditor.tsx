@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { Button } from "flowbite-react"
-import { Control, UseFormRegister, useFieldArray } from "react-hook-form"
+import { Control, UseFormRegister, useFieldArray, useWatch } from "react-hook-form"
 import EventItemAdder from "components/forms/EventItemAdder"
 import type { Option } from "components/forms/SelectSectionField"
 import DateTimeField from "components/forms/DateTimeField"
@@ -92,11 +92,20 @@ type Props = {
   groupIndex: number
   sectionsOptions: Option[]
   onRemoveGroup: () => void
+  initiallyOpen?: boolean
 }
 
-const EventGroupEditor: React.FC<Props> = ({ control, register, groupIndex, sectionsOptions, onRemoveGroup }) => {
+const EventGroupEditor: React.FC<Props> = ({
+  control,
+  register,
+  groupIndex,
+  sectionsOptions,
+  onRemoveGroup,
+  initiallyOpen = true,
+}) => {
   const [selectedOptions, setSelectedOptions] = useState<Option[]>([])
   const [inputValue, setInputValue] = useState("")
+  const groupName = useWatch({ control, name: `EventGroup.${groupIndex}.name` })
   const {
     fields: eventItems,
     append: appendItem,
@@ -151,8 +160,8 @@ const EventGroupEditor: React.FC<Props> = ({ control, register, groupIndex, sect
     setSelectedOptions([])
   }
 
-  return (
-    <Stack>
+  const fields = (
+    <Stack className="mt-3">
       <input type="hidden" {...register(`EventGroup.${groupIndex}.id`)} />
       <Textfield label="Group Name" name={`EventGroup.${groupIndex}.name`} control={control} />
       <Textarea label="Group Summary" name={`EventGroup.${groupIndex}.summary`} control={control} />
@@ -194,6 +203,15 @@ const EventGroupEditor: React.FC<Props> = ({ control, register, groupIndex, sect
         </Button>
       </div>
     </Stack>
+  )
+
+  return (
+    <details open={initiallyOpen} className="rounded-md border border-slate-300 px-3 py-2 dark:border-slate-700">
+      <summary className="cursor-pointer break-words font-medium focus-visible:outline-offset-2">
+        {groupName?.trim() || "Untitled group"}
+      </summary>
+      {fields}
+    </details>
   )
 }
 
